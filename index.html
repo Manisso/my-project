@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tasks — To-Do App</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="app-header">
+        <div class="header-main">
+          <div class="brand">
+            <span class="brand-mark" aria-hidden="true">✓</span>
+            <div>
+              <h1>Tasks</h1>
+              <p id="summary-text" class="summary-text" aria-live="polite">0 tasks</p>
+            </div>
+          </div>
+
+          <div class="header-actions">
+            <button
+              type="button"
+              id="export-btn"
+              class="btn btn-ghost"
+              title="Export tasks as JSON"
+            >
+              Export
+            </button>
+            <label class="btn btn-ghost file-btn" title="Import tasks from JSON">
+              Import
+              <input type="file" id="import-input" accept="application/json,.json" hidden />
+            </label>
+            <button
+              type="button"
+              id="theme-toggle"
+              class="btn btn-ghost icon-btn"
+              aria-label="Toggle color theme"
+              title="Toggle light/dark theme"
+            >
+              <span id="theme-icon" aria-hidden="true">☾</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="progress-track" aria-hidden="true">
+          <div id="progress-bar" class="progress-bar" style="width: 0%"></div>
+        </div>
+      </header>
+
+      <main class="app-main">
+        <section class="composer-card" aria-label="Add a new task">
+          <form id="task-form" novalidate>
+            <div class="composer-primary">
+              <input
+                id="new-title"
+                name="title"
+                type="text"
+                class="input input-title"
+                placeholder="What needs to get done? (Press N)"
+                autocomplete="off"
+                required
+                aria-label="Task title"
+              />
+              <button type="submit" class="btn btn-primary">Add Task</button>
+            </div>
+
+            <div class="composer-meta">
+              <label class="field">
+                <span>Priority</span>
+                <select id="new-priority" name="priority" class="select">
+                  <option value="low">Low</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="high">High</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Category</span>
+                <input
+                  id="new-category"
+                  name="category"
+                  type="text"
+                  class="input"
+                  list="category-suggestions"
+                  placeholder="e.g. Work, Personal"
+                  autocomplete="off"
+                />
+                <datalist id="category-suggestions">
+                  <option value="Personal"></option>
+                  <option value="Work"></option>
+                  <option value="Errands"></option>
+                  <option value="Ideas"></option>
+                </datalist>
+              </label>
+
+              <label class="field">
+                <span>Due date</span>
+                <input id="new-due-date" name="dueDate" type="date" class="input" />
+              </label>
+            </div>
+
+            <div class="composer-notes">
+              <input
+                id="new-notes"
+                name="notes"
+                type="text"
+                class="input"
+                placeholder="Optional notes..."
+                autocomplete="off"
+                aria-label="Task notes"
+              />
+            </div>
+
+            <p id="form-error" class="form-error" role="alert" hidden></p>
+          </form>
+        </section>
+
+        <section class="toolbar" aria-label="Filter and sort tasks">
+          <div class="status-tabs" role="tablist" aria-label="Task status filter">
+            <button
+              type="button"
+              role="tab"
+              class="tab is-active"
+              data-status="all"
+              aria-selected="true"
+            >
+              All <span class="count" id="count-all">0</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="tab"
+              data-status="active"
+              aria-selected="false"
+            >
+              Active <span class="count" id="count-active">0</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="tab"
+              data-status="completed"
+              aria-selected="false"
+            >
+              Completed <span class="count" id="count-completed">0</span>
+            </button>
+          </div>
+
+          <div class="filter-controls">
+            <div class="search-wrap">
+              <input
+                id="search-input"
+                type="search"
+                class="input search-input"
+                placeholder="Search tasks... (/)"
+                aria-label="Search tasks"
+              />
+            </div>
+
+            <select id="filter-category" class="select" aria-label="Filter by category">
+              <option value="all">All categories</option>
+            </select>
+
+            <select id="filter-priority" class="select" aria-label="Filter by priority">
+              <option value="all">All priorities</option>
+              <option value="high">High priority</option>
+              <option value="medium">Medium priority</option>
+              <option value="low">Low priority</option>
+            </select>
+
+            <select id="sort-select" class="select" aria-label="Sort tasks">
+              <option value="created_desc">Newest first</option>
+              <option value="created_asc">Oldest first</option>
+              <option value="due_date">Due date</option>
+              <option value="priority">Highest priority</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="list-section" aria-label="Task list">
+          <ul id="task-list" class="task-list"></ul>
+
+          <div id="empty-state" class="empty-state" hidden>
+            <p id="empty-title" class="empty-title">No tasks yet</p>
+            <p id="empty-subtitle" class="empty-subtitle">
+              Add a task above to get started.
+            </p>
+          </div>
+        </section>
+
+        <footer id="bulk-footer" class="bulk-footer" hidden>
+          <div class="bulk-actions">
+            <button type="button" id="toggle-all-btn" class="btn btn-ghost">
+              Mark all completed
+            </button>
+            <button type="button" id="clear-completed-btn" class="btn btn-danger-ghost">
+              Clear completed
+            </button>
+          </div>
+          <p class="shortcut-hint">
+            Shortcuts: <kbd>N</kbd> new task · <kbd>/</kbd> search · <kbd>Esc</kbd> cancel
+          </p>
+        </footer>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
